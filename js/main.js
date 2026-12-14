@@ -17,11 +17,11 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.22;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x3a3358, 0.0115);
+scene.fog = new THREE.FogExp2(0x443b63, 0.0095);
 
 const camera = new THREE.PerspectiveCamera(68, innerWidth/innerHeight, 0.08, 600);
 const EYE = 1.62;
@@ -42,7 +42,7 @@ scene.add(buildClouds(THREE, 777));
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(buildEnvironmentScene(THREE), 0.04).texture;
 
-const hemi = new THREE.HemisphereLight(0x8d9fd6, 0x3d3348, 0.55);
+const hemi = new THREE.HemisphereLight(0x93a7dd, 0x4a3f52, 0.95);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xff9a56, 2.6);
 sun.position.set(-6, 9, -80);
@@ -54,7 +54,7 @@ sun.shadow.camera.near = 30; sun.shadow.camera.far = 160;
 sun.shadow.bias = -0.0006;
 sun.target.position.set(0, 0, -18);
 scene.add(sun, sun.target);
-const fill = new THREE.DirectionalLight(0x6d7fc0, 0.35);
+const fill = new THREE.DirectionalLight(0x7d8fd0, 0.65);
 fill.position.set(18, 30, 40);
 scene.add(fill);
 
@@ -71,7 +71,7 @@ scene.add(ground);
 const mirror = new Reflector(new THREE.PlaneGeometry(9, 84), {
   clipBias: 0.003,
   textureWidth: 1024, textureHeight: 1024,
-  color: 0x707a8c,
+  color: 0xa8b2c4,
 });
 mirror.rotation.x = -Math.PI/2;
 mirror.position.set(0, 0.005, -26);
@@ -151,7 +151,7 @@ for (const side of [-1,1]){
     // 玄関先の小物
     if (rnd() < 0.85){
       const props = buildGardenProps(THREE, tex, (rnd(1e9))|0);
-      props.position.set(cx + side*rnd(3.3,3.9), 0, z - w/2 + rnd(-1.6,1.6));
+      props.position.set(cx + side*rnd(3.75,4.25), 0, z - w/2 + rnd(-1.6,1.6));
       props.rotation.y = rnd(Math.PI*2);
       scene.add(props);
     }
@@ -159,7 +159,7 @@ for (const side of [-1,1]){
     if (rnd() < 0.5){
       const tree = buildTree(THREE, tex, {
         kind: rnd()<0.45 ? 'pine' : 'broadleaf', height:rnd(5.5,8.5), seed:(rnd(1e9))|0 });
-      tree.position.set(cx + side*rnd(4.6,6.2), 0, z - w/2 + rnd(-2,2));
+      tree.position.set(cx + side*rnd(5.4,7.0), 0, z - w/2 + rnd(-2,2));
       tree.rotation.y = rnd(Math.PI*2);
       scene.add(tree);
     }
@@ -233,11 +233,11 @@ for (let z = -4; z > -56; z -= 15){
   const light = new THREE.PointLight(0xffa64d, 16, 15, 1.85);
   light.position.copy(lp); scene.add(light);
   lampLights.push(light);
-  lightStreak(centerX(z)+lampSide*1.7, z+1.6, 6.5, 1.15, 0xffbe6e, 0.42);
+  lightStreak(centerX(z)+lampSide*1.7, z+1.6, 7.5, 1.3, 0xffbe6e, 0.62);
 }
 // 窓明かりの映り込み
 litWindowSpots.slice(0, 9).forEach(p => {
-  lightStreak(p.x*0.72, p.z+1.1, 4.2, 0.85, 0xffc07a, 0.3);
+  lightStreak(p.x*0.72, p.z+1.1, 5.0, 0.95, 0xffc07a, 0.45);
 });
 
 /* ============ 車・標識・自販機 ============ */
@@ -250,8 +250,8 @@ const headSpot = new THREE.SpotLight(0xffe2b0, 90, 34, 0.42, 0.65, 1.5);
 headSpot.position.set(car.position.x, 0.72, -46.1);
 headSpot.target.position.set(centerX(-30), 0.2, -30);
 scene.add(headSpot, headSpot.target);
-lightStreak(car.position.x-0.55, -42.5, 9, 0.8, 0xffdfae, 0.55);
-lightStreak(car.position.x+0.55, -42.5, 9, 0.8, 0xffdfae, 0.55);
+lightStreak(car.position.x-0.55, -42.5, 9, 0.8, 0xffdfae, 0.75);
+lightStreak(car.position.x+0.55, -42.5, 9, 0.8, 0xffdfae, 0.75);
 
 const signage = buildSignage(THREE, tex, 4242);
 if (signage.sign){ signage.sign.position.set(centerX(-14)+2.8, 0, -14); signage.sign.rotation.y = -0.4; scene.add(signage.sign); }
@@ -282,7 +282,7 @@ scene.traverse(o => {
   const mats = Array.isArray(o.material) ? o.material : [o.material];
   for (const m of mats){
     if (!m || !('envMapIntensity' in m) || m.envMapIntensity !== 1) continue;
-    m.envMapIntensity = m.metalness > 0.5 ? 1.0 : 0.42;
+    m.envMapIntensity = m.metalness > 0.5 ? 1.1 : 0.68;
   }
 });
 
@@ -321,7 +321,7 @@ addEventListener('resize', () => {
 });
 
 /* ============ 一人称歩行 ============ */
-const player = { pos:new THREE.Vector3(centerX(4), EYE, 4), yaw:Math.PI, pitch:-0.02, bobPhase:0, bobAmp:0 };
+const player = { pos:new THREE.Vector3(centerX(4), EYE, 4), yaw:0, pitch:-0.02, bobPhase:0, bobAmp:0 };
 const keys = {};
 let started = false;
 const overlay = document.getElementById('overlay');
@@ -440,7 +440,7 @@ function autoQuality(dt){
 const clock = new THREE.Clock();
 const sunDir = new THREE.Vector3(-0.08, 0.1, -1).normalize();
 const camFwd = new THREE.Vector3();
-let exposure = 1.08;
+let exposure = 1.22;
 function animate(){
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
@@ -448,7 +448,7 @@ function animate(){
   if (!started){
     // 開始前はゆっくり前進するデモ視点
     player.pos.z = 4 - (Math.sin(t*0.05)*0.5+0.5)*10;
-    player.yaw = Math.PI + Math.sin(t*0.11)*0.14;
+    player.yaw = Math.sin(t*0.11)*0.14;
     player.pitch = -0.02 + Math.sin(t*0.07)*0.03;
     player.pos.x = centerX(player.pos.z);
   }
@@ -459,7 +459,7 @@ function animate(){
   // 自動露出: 夕日を向くと絞り、背を向けると開く
   camera.getWorldDirection(camFwd);
   const toward = THREE.MathUtils.clamp(camFwd.dot(sunDir), -1, 1);
-  const target = 1.14 - toward*0.3;
+  const target = 1.28 - toward*0.32;
   exposure += (target-exposure)*Math.min(dt*1.6,1);
   renderer.toneMappingExposure = exposure;
   grainPass.uniforms.uTime.value = t;
