@@ -42,7 +42,7 @@ scene.add(buildClouds(THREE, 777));
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(buildEnvironmentScene(THREE), 0.04).texture;
 
-const hemi = new THREE.HemisphereLight(0x93a7dd, 0x4a3f52, 0.95);
+const hemi = new THREE.HemisphereLight(0x9db1e2, 0x55465c, 1.12);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xff9a56, 2.6);
 sun.position.set(-6, 9, -80);
@@ -54,7 +54,7 @@ sun.shadow.camera.near = 30; sun.shadow.camera.far = 160;
 sun.shadow.bias = -0.0006;
 sun.target.position.set(0, 0, -18);
 scene.add(sun, sun.target);
-const fill = new THREE.DirectionalLight(0x7d8fd0, 0.65);
+const fill = new THREE.DirectionalLight(0x8595d4, 0.8);
 fill.position.set(18, 30, 40);
 scene.add(fill);
 
@@ -71,7 +71,7 @@ scene.add(ground);
 const mirror = new Reflector(new THREE.PlaneGeometry(9, 84), {
   clipBias: 0.003,
   textureWidth: 1024, textureHeight: 1024,
-  color: 0xa8b2c4,
+  color: 0x6d7890,
 });
 mirror.rotation.x = -Math.PI/2;
 mirror.position.set(0, 0.005, -26);
@@ -99,7 +99,7 @@ const asphaltRough = tex.asphaltRough.clone(); asphaltRough.needsUpdate = true;
 const puddleAlpha = tex.puddleAlpha.clone(); puddleAlpha.needsUpdate = true;
 const road = new THREE.Mesh(ribbon(4.5, 0.02, 9, -66), new THREE.MeshStandardMaterial({
   map:asphaltTex, roughnessMap:asphaltRough, alphaMap:puddleAlpha,
-  transparent:true, roughness:1.0, metalness:0.0, envMapIntensity:0.9,
+  transparent:true, roughness:1.0, metalness:0.0, envMapIntensity:0.75, color:0xb8bcc6,
 }));
 road.receiveShadow = true;
 scene.add(road);
@@ -135,7 +135,7 @@ for (const side of [-1,1]){
     const cx = centerX(z - w/2);
     const house = buildHouse(THREE, tex, {
       variant:(rnd(6))|0, width:w, depth:d, seed:(rnd(1e9))|0 });
-    const frontX = cx + side*rnd(4.3, 5.1);
+    const frontX = cx + side*(4.55 + d/2 + rnd(0, 0.7));
     house.position.set(frontX, 0, z - w/2);
     house.rotation.y = side<0 ? Math.PI/2 : -Math.PI/2;
     house.rotation.y += tangentYaw(z-w/2)*0.6 + rnd(-0.02,0.02);
@@ -159,7 +159,7 @@ for (const side of [-1,1]){
     if (rnd() < 0.5){
       const tree = buildTree(THREE, tex, {
         kind: rnd()<0.45 ? 'pine' : 'broadleaf', height:rnd(5.5,8.5), seed:(rnd(1e9))|0 });
-      tree.position.set(cx + side*rnd(5.4,7.0), 0, z - w/2 + rnd(-2,2));
+      tree.position.set(cx + side*rnd(3.8,4.4), 0, z - w/2 + rnd(-2,2));
       tree.rotation.y = rnd(Math.PI*2);
       scene.add(tree);
     }
@@ -181,7 +181,7 @@ let poleSide = -1;
 for (let z = 2; z > -58; z -= 17){
   poleSide *= -1;
   const pole = buildUtilityPole(THREE, tex, { height:rnd(10.5,11.5), seed:(rnd(1e9))|0 });
-  pole.position.set(centerX(z) + poleSide*3.15, 0, z);
+  pole.position.set(centerX(z) + poleSide*2.95, 0, z);
   pole.rotation.y = rnd(-0.15,0.15);
   scene.add(pole);
   pole.updateMatrixWorld(true);
@@ -222,7 +222,7 @@ let lampSide = 1;
 for (let z = -4; z > -56; z -= 15){
   lampSide *= -1;
   const lamp = buildStreetLamp(THREE, tex, { seed:(rnd(1e9))|0 });
-  const lx = centerX(z) + lampSide*2.85;
+  const lx = centerX(z) + lampSide*2.7;
   lamp.position.set(lx, 0, z);
   lamp.rotation.y = lampSide<0 ? Math.PI/2 : -Math.PI/2;
   scene.add(lamp);
@@ -242,16 +242,16 @@ litWindowSpots.slice(0, 9).forEach(p => {
 
 /* ============ 車・標識・自販機 ============ */
 const car = buildCar(THREE, tex, { color:0x7d8894 });
-car.position.set(centerX(-47)+0.55, 0, -47);
-car.rotation.y = tangentYaw(-47);
+car.position.set(centerX(-40)+0.55, 0, -40);
+car.rotation.y = tangentYaw(-40);
 scene.add(car);
 car.updateMatrixWorld(true);
 const headSpot = new THREE.SpotLight(0xffe2b0, 90, 34, 0.42, 0.65, 1.5);
-headSpot.position.set(car.position.x, 0.72, -46.1);
-headSpot.target.position.set(centerX(-30), 0.2, -30);
+headSpot.position.set(car.position.x, 0.72, -39.1);
+headSpot.target.position.set(centerX(-24), 0.2, -24);
 scene.add(headSpot, headSpot.target);
-lightStreak(car.position.x-0.55, -42.5, 9, 0.8, 0xffdfae, 0.75);
-lightStreak(car.position.x+0.55, -42.5, 9, 0.8, 0xffdfae, 0.75);
+lightStreak(car.position.x-0.55, -35.5, 9, 0.8, 0xffdfae, 0.75);
+lightStreak(car.position.x+0.55, -35.5, 9, 0.8, 0xffdfae, 0.75);
 
 const signage = buildSignage(THREE, tex, 4242);
 if (signage.sign){ signage.sign.position.set(centerX(-14)+2.8, 0, -14); signage.sign.rotation.y = -0.4; scene.add(signage.sign); }
